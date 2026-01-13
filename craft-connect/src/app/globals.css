@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+}
+
+/*
+  CraftConnect Design System
+  Theme: Earthy, Handmade, Trustworthy, Warm
+*/
+
+:root {
+  /* Warm/Earthy Palette - Light Mode */
+  --background: #FAF9F6; /* Off-white / Eggshell / Linen */
+  --foreground: #4A403A; /* Dark Peat / Warm Charcoal */
+
+  --card: #FFFFFF;
+  --card-foreground: #4A403A;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #4A403A;
+
+  --primary: #9C6644; /* Terracotta / Clay / Leather */
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #B7B7A4; /* Sage Green / Dried Leaf */
+  --secondary-foreground: #2D2D2A;
+
+  --muted: #E6E2DD; /* Light Beige / Unbleached Paper */
+  --muted-foreground: #8C847F;
+
+  --accent: #DDB892; /* Sand / Tan / Wood */
+  --accent-foreground: #2D2D2A;
+
+  --destructive: #CB4B4B; /* Muted Red */
+  --destructive-foreground: #FFFFFF;
+
+  --border: #E6E2DD;
+  --input: #E6E2DD;
+  --ring: #9C6644;
+
+  --radius: 0.75rem; /* 12px - Soft, friendly corners */
+}
+
+/* Dark Mode - Cozy Night / Deep Forest */
+.dark {
+  --background: #2D2D2A; /* Dark Olive/Brown Grey */
+  --foreground: #FAF9F6;
+
+  --card: #3A3834;
+  --card-foreground: #FAF9F6;
+
+  --popover: #3A3834;
+  --popover-foreground: #FAF9F6;
+
+  --primary: #DDB892; /* Lighter Tan for visibility */
+  --primary-foreground: #2D2D2A;
+
+  --secondary: #4A403A;
+  --secondary-foreground: #FAF9F6;
+
+  --muted: #4A403A;
+  --muted-foreground: #B7B7A4;
+
+  --accent: #9C6644; /* Terracotta accents */
+  --accent-foreground: #FFFFFF;
+
+  --destructive: #E06C75;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #4A403A;
+  --input: #4A403A;
+  --ring: #DDB892;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
