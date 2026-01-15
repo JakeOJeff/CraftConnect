@@ -1,124 +1,91 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { signOut } from "@/app/actions/auth";
-import type { User as SupabaseUser } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState } from "react";
+import { createClient } from "./supabase/client";
+import { User, Session } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 
-type UserRole = "buyer" | "seller" | null;
-
-interface User {
-    id: string;
-    name: string;
-    email: string;
-    role: UserRole;
-    location?: string;
-}
-
-interface AuthContextType {
+type AuthContextType = {
     user: User | null;
+    session: Session | null;
+    profile: any | null; // Placeholder type, ideally use a defined Profile interface
     isLoading: boolean;
+    signIn: (email: string) => Promise<void>;
     logout: () => Promise<void>;
-    updateProfile: (data: Partial<User>) => Promise<void>;
-}
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
+    const [session, setSession] = useState<Session | null>(null);
+    const [profile, setProfile] = useState<any | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const supabase = createClient();
+    const router = useRouter();
 
     useEffect(() => {
-        const getUser = async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-                await fetchProfile(session.user);
-            } else {
-                setIsLoading(false);
-            }
-        };
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            async (event, session) => {
+                setSession(session);
+                setUser(session?.user ?? null);
+                setIsLoading(false); // Unblock UI immediately
 
-        getUser();
+                if (session?.user) {
+                    const { data } = await supabase
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', session.user.id)
+                        .single();
+                    setProfile(data || null);
+                } else {
+                    setProfile(null);
+                }
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (session?.user) {
-                await fetchProfile(session.user);
-            } else if (event === 'SIGNED_OUT') {
-                setUser(null);
-                setIsLoading(false);
+                if (event === 'SIGNED_OUT') {
+                    setUser(null);
+                    setSession(null);
+                    setProfile(null);
+                    router.refresh();
+                }
             }
-        });
+        );
 
         return () => {
             subscription.unsubscribe();
         };
-    }, []);
-
-    const fetchProfile = async (authUser: SupabaseUser) => {
-        try {
-            const { data } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', authUser.id)
-                .maybeSingle();
-
-            if (data) {
-                setUser({
-                    id: data.id,
-                    name: data.full_name || authUser.email?.split('@')[0] || 'User',
-                    email: authUser.email || '',
-                    role: data.role as UserRole,
-                    location: data.location
-                });
-            } else {
-                // Profile doesn't exist yet - set basic user info
-                setUser({
-                    id: authUser.id,
-                    name: authUser.email?.split('@')[0] || 'User',
-                    email: authUser.email || '',
-                    role: null,
-                });
-            }
-        } catch (error) {
-            console.error('Error fetching profile:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    }, [supabase, router]);
 
     const logout = async () => {
-        await signOut();
+        try {
+            console.log("Logging out...");
+            await supabase.auth.signOut();
+            setUser(null);
+            setSession(null);
+            setProfile(null);
+            router.replace('/login');
+            console.log("Logged out successfully");
+            router.refresh();
+        } catch (error) {
+            console.error("Error logging out:", error);
+        }
     };
 
-    const updateProfile = async (data: Partial<User>) => {
-        if (!user) return;
-
-        const { error } = await supabase
-            .from('profiles')
-            .update({
-                full_name: data.name,
-                role: data.role,
-                location: data.location,
-            })
-            .eq('id', user.id);
-
-        if (!error) {
-            setUser(prev => prev ? { ...prev, ...data } : null);
-        }
+    const signIn = async () => {
+        // Placeholder
     }
 
     return (
-        <AuthContext.Provider value={{ user, isLoading, logout, updateProfile }}>
+        <AuthContext.Provider value={{ user, session, profile, isLoading, signIn, logout }}>
             {children}
         </AuthContext.Provider>
     );
 }
 
-export function useAuth() {
+export const useAuth = () => {
     const context = useContext(AuthContext);
     if (context === undefined) {
         throw new Error("useAuth must be used within an AuthProvider");
     }
     return context;
-}
+};

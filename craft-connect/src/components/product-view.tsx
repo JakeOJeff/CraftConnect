@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
@@ -30,6 +31,12 @@ interface Review {
 
 export default function ProductView({ product, reviews }: { product: Product, reviews: Review[] }) {
     const { addToCart } = useCart();
+    const router = useRouter();
+
+    const handleBuyNow = async () => {
+        await addToCart(product);
+        router.push("/cart");
+    };
 
     return (
         <div className="flex-1 flex flex-col bg-background min-h-screen pb-24">
@@ -129,7 +136,10 @@ export default function ProductView({ product, reviews }: { product: Product, re
                     >
                         Add to Cart
                     </Button>
-                    <Button className="flex-1 h-12 text-base shadow-lg shadow-primary/25">
+                    <Button
+                        className="flex-1 h-12 text-base shadow-lg shadow-primary/25"
+                        onClick={handleBuyNow}
+                    >
                         <ShoppingBag className="h-5 w-5 mr-2" />
                         Buy Now
                     </Button>

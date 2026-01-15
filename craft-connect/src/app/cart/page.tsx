@@ -4,28 +4,37 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Trash2, ShoppingBag } from "lucide-react";
+import { TopBar } from "@/components/top-bar";
+import { BottomNav } from "@/components/bottom-nav";
 
 export default function CartPage() {
     const { items, removeFromCart, cartTotal } = useCart();
 
     if (items.length === 0) {
         return (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-4">
-                <div className="bg-muted p-6 rounded-full">
-                    <ShoppingBag className="h-12 w-12 text-muted-foreground" />
+            <div className="flex-1 flex flex-col bg-background min-h-screen">
+                <TopBar />
+                <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-4 pb-24">
+                    <div className="bg-muted p-6 rounded-full">
+                        <ShoppingBag className="h-12 w-12 text-muted-foreground" />
+                    </div>
+                    <h2 className="text-xl font-bold">Your cart is empty</h2>
+                    <p className="text-muted-foreground text-center">Looks like you haven't added anything yet.</p>
+                    <Link href="/browse">
+                        <Button>Start Shopping</Button>
+                    </Link>
                 </div>
-                <h2 className="text-xl font-bold">Your cart is empty</h2>
-                <p className="text-muted-foreground text-center">Looks like you haven't added anything yet.</p>
-                <Link href="/browse">
-                    <Button>Start Shopping</Button>
-                </Link>
+                <BottomNav />
             </div>
         );
     }
 
     return (
-        <div className="flex-1 flex flex-col bg-background min-h-screen pb-24">
-            <header className="px-4 py-4 flex items-center border-b sticky top-0 bg-background z-10">
+        <div className="flex-1 flex flex-col bg-background min-h-screen pb-40">
+            <TopBar />
+
+            {/* Page specific header, keeps context */}
+            <header className="px-4 py-4 flex items-center border-b bg-background z-10">
                 <Link href="/browse" className="p-2 -ml-2 rounded-full hover:bg-muted">
                     <ArrowLeft className="h-6 w-6" />
                 </Link>
@@ -57,7 +66,7 @@ export default function CartPage() {
                 ))}
             </div>
 
-            <div className="p-4 border-t bg-background fixed bottom-0 left-0 right-0">
+            <div className="p-4 border-t bg-background fixed bottom-16 left-0 right-0 z-40">
                 <div className="flex justify-between items-center mb-4">
                     <span className="text-muted-foreground">Total</span>
                     <span className="text-2xl font-bold">₹{cartTotal}</span>
@@ -68,6 +77,8 @@ export default function CartPage() {
                     </Button>
                 </Link>
             </div>
+
+            <BottomNav />
         </div>
     );
 }
