@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export', // Required for Capacitor
+  // output: 'export', // Disabled for dynamic Supabase routes
   images: {
-    unoptimized: true, // Required for static export
+    unoptimized: true,
   },
 };
 

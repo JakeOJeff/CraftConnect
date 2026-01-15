@@ -1,152 +1,136 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { signUp } from "@/app/actions/auth";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ShoppingBag, ArrowLeft } from "lucide-react";
 
 export default function SignupPage() {
-    const [step, setStep] = useState(1);
-    const [role, setRole] = useState<"buyer" | "seller">("buyer");
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        password: ""
-    });
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [fullName, setFullName] = useState("");
+    const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
     const [error, setError] = useState<string | null>(null);
-    const [isPending, startTransition] = useTransition();
+    const [loading, setLoading] = useState(false);
+    const router = useRouter();
+    const supabase = createClient();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
+        setLoading(true);
         setError(null);
 
-        startTransition(async () => {
-            const result = await signUp(
-                formData.email,
-                formData.password,
-                formData.name,
-                role
-            );
-
-            if (!result.success) {
-                setError(result.error || "Failed to create account");
-            }
+        const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: {
+                    full_name: fullName,
+                    role,
+                },
+            },
         });
+
+        if (error) {
+            setError(error.message);
+            setLoading(false);
+        } else {
+            router.push("/");
+        }
     };
 
     return (
-        <div className="flex-1 flex flex-col justify-center items-center p-4 bg-muted/30">
-            <Link href="/" className="absolute top-4 left-4 text-muted-foreground hover:text-foreground">
+        <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-8 animated-gradient min-h-screen relative">
+            <Link href="/" className="absolute top-6 left-6 p-2 rounded-full bg-white/20 hover:bg-white/30 text-white backdrop-blur-md transition-all z-10">
                 <ArrowLeft className="h-6 w-6" />
             </Link>
-            <Card className="w-full max-w-md shadow-lg border-none">
-                <div className="h-2 bg-muted w-full overflow-hidden rounded-t-2xl">
-                    <div className={`h-full bg-primary transition-all duration-500 ease-out`} style={{ width: step === 1 ? '50%' : '100%' }} />
+
+            <div className="flex flex-col items-center gap-2 text-primary-foreground">
+                <div className="bg-white p-3 rounded-full shadow-xl shadow-black/10">
+                    <ShoppingBag className="h-8 w-8 text-primary" />
                 </div>
-                <CardHeader className="text-center space-y-2">
-                    <CardTitle className="text-3xl font-bold text-primary">Join CraftConnect</CardTitle>
-                    <p className="text-muted-foreground">{step === 1 ? "Choose your journey" : "Create your account"}</p>
-                </CardHeader>
-                <CardContent>
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        {error && (
-                            <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg mb-4">
-                                {error}
-                            </div>
-                        )}
+                <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-foreground to-white">Create Account</h1>
+                <p className="text-primary-foreground/80">Join our community today</p>
+            </div>
 
-                        {step === 1 && (
-                            <div className="grid grid-cols-2 gap-4">
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('buyer')}
-                                    className={`p-6 rounded-2xl border-2 flex flex-col items-center gap-3 transition-all ${role === 'buyer' ? 'border-primary bg-primary/5' : 'border-transparent bg-muted hover:bg-muted/80'}`}
-                                >
-                                    <span className="text-3xl">🛍️</span>
-                                    <span className={`font-semibold ${role === 'buyer' ? 'text-primary' : 'text-foreground'}`}>I want to Buy</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('seller')}
-                                    className={`p-6 rounded-2xl border-2 flex flex-col items-center gap-3 transition-all ${role === 'seller' ? 'border-primary bg-primary/5' : 'border-transparent bg-muted hover:bg-muted/80'}`}
-                                >
-                                    <span className="text-3xl">🧶</span>
-                                    <span className={`font-semibold ${role === 'seller' ? 'text-primary' : 'text-foreground'}`}>I want to Sell</span>
-                                </button>
-                                <div className="col-span-2 pt-4">
-                                    <Button type="button" className="w-full h-12 text-lg" onClick={() => setStep(2)}>
-                                        Continue
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
+            <div className="w-full max-w-sm glass-card p-6 rounded-2xl shadow-2xl space-y-6">
+                <form onSubmit={handleSignup} className="space-y-4">
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium ml-1">Full Name</label>
+                        <Input
+                            type="text"
+                            placeholder="John Doe"
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            className="bg-white/50 border-white/20 focus:bg-white transition-all duration-300"
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium ml-1">Email</label>
+                        <Input
+                            type="email"
+                            placeholder="hello@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="bg-white/50 border-white/20 focus:bg-white transition-all duration-300"
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium ml-1">Password</label>
+                        <Input
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="bg-white/50 border-white/20 focus:bg-white transition-all duration-300"
+                            required
+                            minLength={6}
+                        />
+                    </div>
 
-                        {step === 2 && (
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <label htmlFor="name" className="text-sm font-medium ml-1">Full Name</label>
-                                    <Input
-                                        id="name"
-                                        placeholder="Jane Doe"
-                                        value={formData.name}
-                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        required
-                                        disabled={isPending}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label htmlFor="email" className="text-sm font-medium ml-1">Email Address</label>
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        placeholder="you@example.com"
-                                        value={formData.email}
-                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        required
-                                        disabled={isPending}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label htmlFor="password" className="text-sm font-medium ml-1">Password</label>
-                                    <Input
-                                        id="password"
-                                        type="password"
-                                        placeholder="Create a password"
-                                        value={formData.password}
-                                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        required
-                                        disabled={isPending}
-                                    />
-                                </div>
-                                <div className="flex gap-3 pt-2">
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        className="h-12 w-12 rounded-full p-0"
-                                        onClick={() => setStep(1)}
-                                        disabled={isPending}
-                                    >
-                                        <ArrowLeft className="h-5 w-5" />
-                                    </Button>
-                                    <Button type="submit" className="flex-1 h-12 text-lg" disabled={isPending}>
-                                        {isPending ? "Creating Account..." : "Create Account"}
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="text-center text-sm">
-                            Already have an account?{" "}
-                            <Link href="/login" className="text-primary font-semibold hover:underline">
-                                Sign in
-                            </Link>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium ml-1">I want to...</label>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setRole('buyer')}
+                                className={`p-2 rounded-lg text-sm font-medium transition-all ${role === 'buyer' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-muted/80'}`}
+                            >
+                                Buy Items
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setRole('seller')}
+                                className={`p-2 rounded-lg text-sm font-medium transition-all ${role === 'seller' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-muted/80'}`}
+                            >
+                                Sell Items
+                            </button>
                         </div>
-                    </form>
-                </CardContent>
-            </Card>
+                    </div>
+
+                    {error && <div className="text-destructive text-sm font-medium px-1">{error}</div>}
+
+                    <Button
+                        className="w-full h-11 text-lg font-semibold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? "Creating Account..." : "Sign Up"}
+                    </Button>
+                </form>
+
+                <div className="text-center text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <Link href="/login" className="font-bold text-primary hover:underline">
+                        Sign In
+                    </Link>
+                </div>
+            </div>
         </div>
     );
 }
